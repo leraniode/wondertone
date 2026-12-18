@@ -80,3 +80,15 @@ import "github.com/leraniode/wondertone/render"
 Terminal colour output. Profile detection from environment variables
 (`NO_COLOR`, `COLORTERM`, `TERM`, `TERM_PROGRAM`). FG/BG/Swatch rendering.
 Perceptual ANSI256/16 downsampling. `LipglossColor()` for lipgloss users.
+
+---
+
+## `duet/`
+
+```go
+import "github.com/leraniode/wondertone/duet"
+```
+
+A validated pair of neighbouring Tones: lead and trail. Owns the signed hue
+gap, mixing, gradients, and legibility checks for the pair. Imports `tone`,
+`mix`, and `palette`.

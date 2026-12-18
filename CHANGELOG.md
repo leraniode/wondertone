@@ -8,6 +8,13 @@ Versioning: [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `duet/` — a validated pair of neighbouring Tones (lead and trail). Signed
+  hue `Gap`, `Validate`, `Mix`/`Mid`/`Gradient`, `Swap`/`Rotate`/`WithEnergy`,
+  `Contrast`/`ContrastOn`/`ReadableOn`, `Scales`, and `Palette`. See
+  `docs/duet.md`.
+
 ---
 
 ## [0.3.0] — 2026-07-29

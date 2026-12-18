@@ -74,6 +74,7 @@ wondertone/mix       OKLab mixing, gradients, blending
 wondertone/palette   Palette type and builder
 wondertone/harmony   Harmony generators (triadic, analogous, etc.)
 wondertone/contrast  APCA contrast, accessibility, readable pairs
+wondertone/duet      Duet type: two neighbouring tones as one unit
 wondertone/render    Terminal output, profile detection
 ```
 
