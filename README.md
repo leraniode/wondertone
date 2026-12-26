@@ -1,6 +1,6 @@
 <p align="left">
     <a href="https://github.com/leraniode/wondertone">
-        <img src="https://raw.githubusercontent.com/leraniode/metabox/main/wondertone/readme-header-3200x800.png" width="1024" alt="Wondertone, by Leraniode" />
+        <img src="https://raw.githubusercontent.com/leraniode/metabox/main/products/wondertone/png/wondertone-readme-header-3200x800.png" width="1024" alt="Wondertone, by Leraniode" />
     </a>
 </p>
 
