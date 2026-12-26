@@ -8,11 +8,14 @@
 
 A perceptual color intelligence library for Go — OKLCH under the hood, a human vocabulary on the surface.
 
+[![written in Go](https://raw.githubusercontent.com/leraniode/metabox/main/badges/go.svg)](./go.mod)
+[![license MIT](https://raw.githubusercontent.com/leraniode/metabox/main/badges/license-mit.svg)](./LICENSE)
+[![read the docs](https://raw.githubusercontent.com/leraniode/metabox/main/badges/docs.svg)](./docs)
+[![see the changelog](https://raw.githubusercontent.com/leraniode/metabox/main/badges/changelog.svg)](./CHANGELOG.md)
+
 [![CI](https://github.com/leraniode/wondertone/actions/workflows/ci.yml/badge.svg)](https://github.com/leraniode/wondertone/actions/workflows/ci.yml)
 [![Go Reference](https://pkg.go.dev/badge/github.com/leraniode/wondertone.svg)](https://pkg.go.dev/github.com/leraniode/wondertone)
-[![License](https://img.shields.io/github/license/leraniode/wondertone)](https://github.com/leraniode/wondertone/blob/main/LICENSE)
 [![Version](https://img.shields.io/github/v/tag/leraniode/wondertone)](https://github.com/leraniode/wondertone/releases)
-[![Go Modules](https://img.shields.io/github/go-mod/go-version/leraniode/wondertone)](https://github.com/leraniode/wondertone/blob/main/go.mod)
 
 > [!IMPORTANT]
 > **Pre-v1 software. No API or output stability is guaranteed.**
@@ -216,7 +219,7 @@ MIT — Leraniode
 
 ---
 
-Part of [Leraniode](https://github.com/leraniode).
+[![part of leraniode](https://raw.githubusercontent.com/leraniode/metabox/main/badges/part-of-leraniode.svg)](https://github.com/leraniode)
 
 <p align="center">
     <br/>
