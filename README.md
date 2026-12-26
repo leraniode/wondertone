@@ -1,6 +1,6 @@
 <p align="left">
     <a href="https://github.com/leraniode/wondertone">
-        <img src="https://raw.githubusercontent.com/leraniode/.github/main/images/wondertone.svg"/>
+        <img src="https://raw.githubusercontent.com/leraniode/metabox/main/products/wondertone/png/wondertone-readme-header-3200x800.png" width="1024" alt="Wondertone, by Leraniode" />
     </a>
 </p>
 
@@ -221,6 +221,6 @@ Part of [Leraniode](https://github.com/leraniode).
 <p align="center">
     <br/>
     <a href="https://github.com/leraniode">
-        <img src="https://raw.githubusercontent.com/leraniode/.github/main/assets/footer.svg" width="1024" />
+        <img src="https://raw.githubusercontent.com/leraniode/metabox/main/readme/leraniode-footer-3200x560.png" width="1024" alt="Leraniode, deliberate edge of software" />
     </a>
 </p>
