@@ -23,6 +23,23 @@ Adds `duet`, the relationship between two neighbouring Tones.
 
 ---
 
+## [0.3.1] — 2026-07-31
+
+A patch release. No API changes.
+
+### Fixed
+
+- `render.Swatch` drew one extra 2-cell block before the requested blocks, so
+  swatches came out wider than the width asked for.
+
+### Changed
+
+- `tone/tone.go` (about 500 lines) split into focused files: `assess.go`,
+  `convert.go`, `emotion.go`, `modify.go`, `parse.go`, `scale.go`. Internal
+  only; the `tone` API is unchanged.
+
+---
+
 ## [0.3.0] — 2026-07-29
 
 A decision-point release. Wondertone is a pure Go colour library — nothing
@@ -142,6 +159,7 @@ Initial release.
 
 [Unreleased]: https://github.com/leraniode/wondertone/compare/v0.4.0...HEAD
 [0.4.0]: https://github.com/leraniode/wondertone/compare/v0.3.1...v0.4.0
+[0.3.1]: https://github.com/leraniode/wondertone/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/leraniode/wondertone/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/leraniode/wondertone/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/leraniode/wondertone/compare/v0.1.0...v0.1.1
