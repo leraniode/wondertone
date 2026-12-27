@@ -1,13 +1,15 @@
-// Package contrast provides APCA-based colour contrast and accessibility tools.
+// Package contrast provides palette-level colour contrast and accessibility tools.
 //
-// Contrast ratios, AA/AAA validation, contrast matrices, and readable pair
-// finding — all computed using the APCA (Advanced Perceptual Contrast Algorithm).
+// Contrast between named Tones, AA/AAA fixing, contrast matrices, and readable
+// pair finding — all computed with the WCAG 2.1 contrast ratio [1–21].
+// For a single pair of Tones, use the methods on tone.Tone: ContrastWith,
+// PassesAA, PassesAAA and EnsureContrast.
 //
 //	import "github.com/leraniode/wondertone/contrast"
 //
-//	ratio := contrast.APCARatio(text, bg)
-//	ok    := contrast.PassesAA(text, bg)
-//	pairs := contrast.FindReadablePairs(p, "AA")
+//	ratio, err := contrast.ContrastPair(p, "Text", "Background")
+//	matrix     := contrast.ContrastMatrix(p)
+//	pairs      := contrast.FindReadablePairs(p, "AA")
 package contrast
 
 import (

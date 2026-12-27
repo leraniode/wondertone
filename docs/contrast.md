@@ -11,10 +11,12 @@ All ratio calculations use the WCAG 2.1 relative luminance formula.
 
 ## Ratio and Level Check
 
+For a single pair of Tones, use the methods on `tone.Tone`:
+
 ```go
-ratio := contrast.APCARatio(text, bg)  // float64 — WCAG contrast ratio [1–21]
-ok    := contrast.PassesAA(text, bg)   // ratio >= 4.5:1
-ok    := contrast.PassesAAA(text, bg)  // ratio >= 7.0:1
+ratio := text.ContrastWith(bg)  // float64 — WCAG contrast ratio [1–21]
+ok    := text.PassesAA(bg)      // ratio >= 4.5:1
+ok    := text.PassesAAA(bg)     // ratio >= 7.0:1
 ```
 
 ---

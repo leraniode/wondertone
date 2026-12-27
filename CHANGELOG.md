@@ -8,6 +8,13 @@ Versioning: [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- `contrast` docs (package comment, `docs/contrast.md`, `docs/packages.md`,
+  README) said contrast used APCA and showed `contrast.APCARatio` and
+  `contrast.PassesAA`, which don't exist. Contrast has always been the WCAG 2.1
+  ratio; the examples now use `tone.Tone`'s `ContrastWith` and `PassesAA`.
+
 ---
 
 ## [0.4.0] — 2026-12-19
