@@ -89,7 +89,8 @@ Nine mood regions: vivid, playful, urgent, warm, mystical, focused, airy,
 deep, calm.
 
 **Coherence** — the third mood axis — is defined by WonderSpace research.
-Formula derivation is the current open research target.
+Formula derivation is the current open research target; the planned
+code is in [ROADMAP.md](../ROADMAP.md).
 
 ---
 
