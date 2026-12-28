@@ -76,7 +76,7 @@ wondertone/space     WonderMath — pure perceptual colour science
 wondertone/mix       OKLab mixing, gradients, blending
 wondertone/palette   Palette type and builder
 wondertone/harmony   Harmony generators (triadic, analogous, etc.)
-wondertone/contrast  APCA contrast, accessibility, readable pairs
+wondertone/contrast  WCAG contrast, accessibility, readable pairs
 wondertone/duet      Duet type: two neighbouring tones as one unit
 wondertone/render    Terminal output, profile detection
 ```
@@ -191,8 +191,8 @@ analog, _ := harmony.Analogous(base, 3, 30)
 ```go
 import "github.com/leraniode/wondertone/contrast"
 
-ratio := contrast.APCARatio(text, bg)
-ok    := contrast.PassesAA(text, bg)
+ratio := text.ContrastWith(bg)                // WCAG 2.1 ratio [1–21]
+ok    := text.PassesAA(bg)                    // ratio >= 4.5:1
 pairs := contrast.FindReadablePairs(p, "AA")
 ```
 

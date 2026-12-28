@@ -66,7 +66,7 @@ Analogous, Complementary, Triadic, SplitComplementary, Tetradic, Monochrome.
 import "github.com/leraniode/wondertone/contrast"
 ```
 
-APCA contrast ratios, AA/AAA accessibility validation, contrast matrices,
+WCAG 2.1 contrast ratios, AA/AAA accessibility validation, contrast matrices,
 and readable pair finding.
 
 ---
