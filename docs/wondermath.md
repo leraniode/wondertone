@@ -88,9 +88,10 @@ arousal = clamp(b₁×S + b₂×E + b₃×T, -1, 1)
 Nine mood regions: vivid, playful, urgent, warm, mystical, focused, airy,
 deep, calm.
 
-**Coherence** — the third mood axis — is defined by WonderSpace research.
-Formula derivation is the current open research target; the planned
-code is in [ROADMAP.md](../ROADMAP.md).
+**Dominance** — the third mood axis, from the same PAD model — is accepted
+but not yet implemented. Today `mystical` and `deep` cannot be derived
+because the inputs are not centred. The planned fix is in
+[ROADMAP.md](../ROADMAP.md).
 
 ---
 
