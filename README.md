@@ -13,9 +13,9 @@ A perceptual color intelligence library for Go — OKLCH under the hood, a human
 [![read the docs](https://raw.githubusercontent.com/leraniode/metabox/main/badges/docs.svg)](./docs)
 [![see the changelog](https://raw.githubusercontent.com/leraniode/metabox/main/badges/changelog.svg)](./CHANGELOG.md)
 
-[![CI](https://github.com/leraniode/wondertone/actions/workflows/ci.yml/badge.svg)](https://github.com/leraniode/wondertone/actions/workflows/ci.yml)
-[![Go Reference](https://pkg.go.dev/badge/github.com/leraniode/wondertone.svg)](https://pkg.go.dev/github.com/leraniode/wondertone)
-[![Version](https://img.shields.io/github/v/tag/leraniode/wondertone)](https://github.com/leraniode/wondertone/releases)
+[![tests](https://raw.githubusercontent.com/leraniode/wondertone/live/tests.svg)](https://github.com/leraniode/wondertone/actions/workflows/ci.yml)
+[![Go reference](https://raw.githubusercontent.com/leraniode/metabox/main/badges/go-reference.svg)](https://pkg.go.dev/github.com/leraniode/wondertone)
+[![version](https://raw.githubusercontent.com/leraniode/wondertone/live/version.svg)](https://github.com/leraniode/wondertone/releases)
 
 > [!IMPORTANT]
 > **Pre-v1 software. No API or output stability is guaranteed.**
