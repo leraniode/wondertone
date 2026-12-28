@@ -68,13 +68,18 @@ L_effective = L + λ × (E^γ - 1)    λ = 0.04
 
 ### 5. Temperature Value
 
-Not a hue-range lookup. A continuous formula factoring hue, chroma, and
-lightness simultaneously. Range [-1, +1]:
+Not a hue-range lookup. A continuous formula factoring hue, saturation and
+lightness. Range [-1, +1]:
 
 ```
-T = clamp(w_h × cos((H - 50°) × π/180) + w_c × (C/C_max) + w_l × (L - 0.5), -1, 1)
-w_h = 0.7,  w_c = 0.2,  w_l = 0.1
+S = C / C_max
+T = clamp(√S × (w_h × cos((H - 50°) × π/180) + w_l × (L - 0.5)), -1, 1)
+w_h = 0.9,  w_l = 0.1
 ```
+
+Hue decides the direction; saturation scales the whole reading. Greys are
+neutral whatever their stored hue, and a more vivid tone reads more
+definitely warm or cool: vivid blue is cooler than dull blue.
 
 ### 6. Valence, Arousal, Dominance + Derived Mood
 

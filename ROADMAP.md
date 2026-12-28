@@ -44,8 +44,6 @@ Choices made in the code, open to change:
 Still open:
 
 - [ ] New moods such as `elegant` (dark, muted, restrained) — one centre each
-- [ ] Temperature fix (#3 below) matters more now: greys get a temperature
-      from their stored hue, and temperature feeds mood
 
 ---
 
@@ -55,12 +53,16 @@ Still open:
 |---|---|---|
 | 1 | "Lightness glow" (`L + λ(E^γ − 1)`) never brightens; it only dims low-Energy tones | Make high Energy brighten, or document it as a dimming curve |
 | 2 | The Energy comment says γ=0.7 is Stevens' exponent and makes Energy 0.5 "half as alive"; 0.5^0.7 keeps 62% of chroma, and Stevens' exponent for saturation is 1.7 | Call γ a tuned value; fix the comment and `docs/wondermath.md` |
-| 3 | Temperature: greys get a temperature from their stored hue, and the chroma term always adds warmth, so vivid blue reads *less* cool | Let chroma scale the hue term: `cos(H−50°)·(a + b·C/Cmax)` |
-| 4 | `PerceivedChroma` with k(240°)=1.10 asks for 110% of the gamut maximum, so gamut safety removes the blue boost | Clamp to Cmax, or apply k(H) inside the gamut ratio |
-| 5 | `kHue`'s comment says Catmull-Rom; the code interpolates linearly | Make the comment match (or implement the spline) |
-| 6 | The blue-drift correction (−3° at 250°) fixes a CIELAB defect; Oklab was designed to be hue-linear near blue, and sRGB blue sits at 264° | Keep only if a test shows it helps; otherwise remove |
+| 3 | `PerceivedChroma` with k(240°)=1.10 asks for 110% of the gamut maximum, so gamut safety removes the blue boost | Clamp to Cmax, or apply k(H) inside the gamut ratio |
+| 4 | `kHue`'s comment says Catmull-Rom; the code interpolates linearly | Make the comment match (or implement the spline) |
+| 5 | The blue-drift correction (−3° at 250°) fixes a CIELAB defect; Oklab was designed to be hue-linear near blue, and sRGB blue sits at 264° | Keep only if a test shows it helps; otherwise remove |
 
-Done: contrast is documented as WCAG 2.1, not APCA (Unreleased in the changelog).
+Done (Unreleased in the changelog):
+
+- Contrast is documented as WCAG 2.1, not APCA.
+- Temperature: saturation scales the whole reading,
+  `T = √S·(0.9·cos(H−50°) + 0.1·(L−0.5))`. Greys are neutral at any hue, and
+  vivid blue reads cooler than dull blue.
 
 ---
 

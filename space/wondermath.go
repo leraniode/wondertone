@@ -35,10 +35,10 @@ const (
 	wmEnergyLambda = 0.04 // lightness glow coefficient: subtle L boost at high energy
 
 	// Temperature (Section 3)
-	wmTempHWarm = 50.0 // warm hue axis centre (covers red-orange)
-	wmTempWH    = 0.7  // weight: hue cosine (dominant)
-	wmTempWC    = 0.2  // weight: chroma contribution
-	wmTempWL    = 0.1  // weight: lightness shift
+	wmTempHWarm  = 50.0 // warm hue axis centre (covers red-orange)
+	wmTempWH     = 0.9  // weight: hue cosine (dominant)
+	wmTempWL     = 0.1  // weight: lightness shift (lighter = slightly warmer)
+	wmTempSatExp = 0.5  // saturation exponent: √S keeps mid-saturation tones clearly warm or cool
 
 	// Mood constants live in mood.go.
 )
@@ -177,20 +177,21 @@ func EffectiveLightness(l, energy float64) float64 {
 //
 // Formula:
 //
+//	S   = C / C_max
 //	raw = cos((H - H_warm) * π/180)
-//	T = clamp(w_h*raw + w_c*(C/C_max) + w_l*(L-0.5), -1, 1)
+//	T   = clamp(S^p * (w_h*raw + w_l*(L-0.5)), -1, 1)    p = 0.5
 //
-// Hue dominates (w_h=0.7). Chroma boosts the reading (more vivid = more
-// definitely warm or cool). Lightness nudges slightly (dark oranges read
-// slightly cooler than bright ones).
+// Hue decides the direction (w_h=0.9). Saturation scales the whole reading:
+// greys are neutral whatever their stored hue, and a more vivid tone is more
+// definitely warm or cool — vivid blue is cooler than dull blue, not warmer.
+// Lightness nudges slightly (dark oranges read slightly cooler than bright ones).
 func TemperatureValue(h, c, l float64) float64 {
-	cMax := MaxChromaForLH(l, h)
-	chromaNorm := 0.0
-	if cMax > 0 {
-		chromaNorm = c / cMax
+	s := NormalizedSaturation(c, l, h)
+	if s <= 0 {
+		return 0
 	}
 	raw := math.Cos((h - wmTempHWarm) * math.Pi / 180.0)
-	t := wmTempWH*raw + wmTempWC*chromaNorm + wmTempWL*(l-0.5)
+	t := math.Pow(s, wmTempSatExp) * (wmTempWH*raw + wmTempWL*(l-0.5))
 	return Clamp(t, -1, 1)
 }
 

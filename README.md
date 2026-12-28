@@ -33,7 +33,7 @@ spark := tone.New(
 )
 
 fmt.Println(spark.Hex())               // gamut-safe, always
-fmt.Println(spark.TemperatureScalar()) // +0.83
+fmt.Println(spark.TemperatureScalar()) // +0.76
 fmt.Println(spark.DerivedMoodValue())  // "warm"
 ```
 

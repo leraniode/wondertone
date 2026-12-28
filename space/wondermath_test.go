@@ -145,13 +145,27 @@ func TestTemperatureValueBlueIsCool(t *testing.T) {
 	}
 }
 
-func TestTemperatureValueAchromaticIsNeutral(t *testing.T) {
-	// With C=0, chroma weight term is zero. Only hue cosine and lightness matter.
-	// cos((140-50)*π/180) = cos(90°) = 0, L=0.5 → L-0.5=0 → T=0 → neutral.
-	tv := TemperatureValue(140, 0, 0.5)
-	label := TemperatureLabel(tv)
-	if label != "neutral" {
-		t.Errorf("achromatic at H=140 should be neutral, got %q (T=%.4f)", label, tv)
+func TestTemperatureValueGreyIsNeutralAtAnyHue(t *testing.T) {
+	// A grey keeps a stored hue, but has no colour to be warm or cool with.
+	for h := 0.0; h < 360; h += 15 {
+		for _, l := range []float64{0.1, 0.5, 0.9} {
+			if tv := TemperatureValue(h, 0, l); tv != 0 {
+				t.Errorf("grey at H=%.0f L=%.1f: T=%.4f, want 0", h, l, tv)
+			}
+		}
+	}
+}
+
+func TestTemperatureValueVividReadsStronger(t *testing.T) {
+	// More vivid = more definitely warm or cool, in both directions.
+	l := 0.6
+	for _, h := range []float64{40, 250} {
+		cMax := MaxChromaForLH(l, h)
+		dull := TemperatureValue(h, 0.3*cMax, l)
+		vivid := TemperatureValue(h, cMax, l)
+		if math.Abs(vivid) <= math.Abs(dull) {
+			t.Errorf("H=%.0f: vivid T=%.3f should be further from 0 than dull T=%.3f", h, vivid, dull)
+		}
 	}
 }
 
