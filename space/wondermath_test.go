@@ -145,13 +145,27 @@ func TestTemperatureValueBlueIsCool(t *testing.T) {
 	}
 }
 
-func TestTemperatureValueAchromaticIsNeutral(t *testing.T) {
-	// With C=0, chroma weight term is zero. Only hue cosine and lightness matter.
-	// cos((140-50)*π/180) = cos(90°) = 0, L=0.5 → L-0.5=0 → T=0 → neutral.
-	tv := TemperatureValue(140, 0, 0.5)
-	label := TemperatureLabel(tv)
-	if label != "neutral" {
-		t.Errorf("achromatic at H=140 should be neutral, got %q (T=%.4f)", label, tv)
+func TestTemperatureValueGreyIsNeutralAtAnyHue(t *testing.T) {
+	// A grey keeps a stored hue, but has no colour to be warm or cool with.
+	for h := 0.0; h < 360; h += 15 {
+		for _, l := range []float64{0.1, 0.5, 0.9} {
+			if tv := TemperatureValue(h, 0, l); tv != 0 {
+				t.Errorf("grey at H=%.0f L=%.1f: T=%.4f, want 0", h, l, tv)
+			}
+		}
+	}
+}
+
+func TestTemperatureValueVividReadsStronger(t *testing.T) {
+	// More vivid = more definitely warm or cool, in both directions.
+	l := 0.6
+	for _, h := range []float64{40, 250} {
+		cMax := MaxChromaForLH(l, h)
+		dull := TemperatureValue(h, 0.3*cMax, l)
+		vivid := TemperatureValue(h, cMax, l)
+		if math.Abs(vivid) <= math.Abs(dull) {
+			t.Errorf("H=%.0f: vivid T=%.3f should be further from 0 than dull T=%.3f", h, vivid, dull)
+		}
 	}
 }
 
@@ -164,83 +178,102 @@ func TestTemperatureValueInRange(t *testing.T) {
 	}
 }
 
-// --- Valence and Arousal ---
+// --- Mood: Valence, Arousal, Dominance ---
 
-func TestValenceBrightLightColorIsPositive(t *testing.T) {
-	// High L, warm, saturated → positive valence
-	tv := TemperatureValue(40, 0.18, 0.85)
-	val := Valence(tv, 0.85, 0.7)
-	if val <= 0 {
-		t.Errorf("bright warm colour should have positive valence, got %.4f", val)
+func TestMoodAxesSpanFullRange(t *testing.T) {
+	axes := map[string]func(l, s float64) float64{
+		"Valence": Valence, "Arousal": Arousal, "Dominance": Dominance,
+	}
+	for name, f := range axes {
+		lo, hi := math.Inf(1), math.Inf(-1)
+		for l := 0.0; l <= 1.0001; l += 0.05 {
+			for s := 0.0; s <= 1.0001; s += 0.05 {
+				v := f(l, s)
+				if v < -1 || v > 1 {
+					t.Fatalf("%s(%.2f, %.2f) = %.4f, outside [-1, 1]", name, l, s, v)
+				}
+				lo, hi = math.Min(lo, v), math.Max(hi, v)
+			}
+		}
+		if lo > -0.999 || hi < 0.999 {
+			t.Errorf("%s spans [%.3f, %.3f], want [-1, 1]", name, lo, hi)
+		}
 	}
 }
 
-func TestValenceDarkDesaturatedIsLower(t *testing.T) {
-	// The valence formula is lightness-dominant (a2=0.7).
-	// Even a dark cool tone has positive valence unless L is near zero.
-	// This test verifies that a bright warm tone has HIGHER valence than
-	// a dark cool one — the relative ordering is what matters.
-	tvWarm := TemperatureValue(40, 0.18, 0.85)
-	valWarm := Valence(tvWarm, 0.85, 0.7)
-	tvCool := TemperatureValue(220, 0.05, 0.1)
-	valCool := Valence(tvCool, 0.1, 0.1)
-	if valWarm <= valCool {
-		t.Errorf("bright warm (%.4f) should have higher valence than dark cool (%.4f)", valWarm, valCool)
+func TestValenceLightColourfulIsPositive(t *testing.T) {
+	if v := Valence(0.85, 0.7); v <= 0.3 {
+		t.Errorf("light colourful tone should have clearly positive valence, got %.4f", v)
+	}
+	if v := Valence(0.1, 0.1); v >= -0.5 {
+		t.Errorf("dark grey tone should have clearly negative valence, got %.4f", v)
 	}
 }
 
-func TestArousalVividHighEnergyIsHigh(t *testing.T) {
-	tv := TemperatureValue(40, 0.25, 0.6)
-	aro := Arousal(0.9, 1.0, tv)
-	if aro <= 0.5 {
-		t.Errorf("vivid full-energy should have high arousal, got %.4f", aro)
+func TestArousalFollowsSaturation(t *testing.T) {
+	if a := Arousal(0.5, 0.95); a <= 0.4 {
+		t.Errorf("vivid tone should have high arousal, got %.4f", a)
+	}
+	if a := Arousal(0.5, 0.05); a >= -0.4 {
+		t.Errorf("grey tone should have low arousal, got %.4f", a)
+	}
+	// Valdez & Mehrabian: brightness lowers arousal.
+	if Arousal(0.8, 0.5) >= Arousal(0.3, 0.5) {
+		t.Error("at equal saturation, a lighter tone should be less arousing")
 	}
 }
 
-func TestArousalMutedLowEnergyIsLow(t *testing.T) {
-	tv := TemperatureValue(180, 0.02, 0.5)
-	aro := Arousal(0.05, 0.1, tv)
-	if aro >= 0.3 {
-		t.Errorf("muted low-energy should have low arousal, got %.4f", aro)
+func TestDominanceSeparatesLightAndDarkMuted(t *testing.T) {
+	light, dark := Dominance(0.8, 0.2), Dominance(0.2, 0.2)
+	if light >= 0 || dark <= 0 {
+		t.Errorf("light muted should yield (D<0), dark muted should command (D>0); got %.3f, %.3f", light, dark)
 	}
 }
 
 // --- DerivedMood ---
 
-func TestDerivedMoodVividIsVivid(t *testing.T) {
-	// High arousal, mid-high valence, cool-neutral temp
-	mood := DerivedMood(0.4, 0.7, 0.0)
-	if mood != "vivid" {
-		t.Errorf("expected vivid, got %q", mood)
+func TestDerivedMoodReturnsEachCentre(t *testing.T) {
+	for _, c := range MoodCentres() {
+		if got := DerivedMood(c.Valence, c.Arousal, c.Dominance, c.Temperature); got != c.Name {
+			t.Errorf("at the %q centre, DerivedMood = %q", c.Name, got)
+		}
 	}
 }
 
-func TestDerivedMoodPlayfulIsPlayful(t *testing.T) {
-	// High arousal, high valence, warm temp
-	mood := DerivedMood(0.6, 0.8, 0.5)
-	if mood != "playful" {
-		t.Errorf("expected playful, got %q", mood)
+func TestDerivedMoodTemperatureSeparatesWarmAndCool(t *testing.T) {
+	// A light, vivid tone: playful when warm, vivid when cool.
+	l, s := 0.7, 0.9
+	p, a, d := Valence(l, s), Arousal(l, s), Dominance(l, s)
+	if m := DerivedMood(p, a, d, 0.7); m != "playful" {
+		t.Errorf("warm light vivid tone: got %q, want playful", m)
 	}
-}
-
-func TestDerivedMoodDeepIsDeep(t *testing.T) {
-	// Low arousal, negative valence
-	mood := DerivedMood(-0.4, 0.1, -0.2)
-	if mood != "deep" {
-		t.Errorf("expected deep, got %q", mood)
+	if m := DerivedMood(p, a, d, -0.5); m != "vivid" {
+		t.Errorf("cool light vivid tone: got %q, want vivid", m)
 	}
 }
 
 func TestDerivedMoodNeverEmpty(t *testing.T) {
-	// DerivedMood must always return something
 	for val := -1.0; val <= 1.0; val += 0.25 {
 		for aro := -1.0; aro <= 1.0; aro += 0.25 {
-			for tv := -1.0; tv <= 1.0; tv += 0.5 {
-				m := DerivedMood(val, aro, tv)
-				if m == "" {
-					t.Errorf("DerivedMood(%.2f, %.2f, %.2f) returned empty string", val, aro, tv)
+			for dom := -1.0; dom <= 1.0; dom += 0.5 {
+				for tv := -1.0; tv <= 1.0; tv += 0.5 {
+					if DerivedMood(val, aro, dom, tv) == "" {
+						t.Fatalf("DerivedMood(%.2f, %.2f, %.2f, %.2f) returned empty", val, aro, dom, tv)
+					}
 				}
 			}
+		}
+	}
+}
+
+func TestMoodCentresSortedAndComplete(t *testing.T) {
+	cs := MoodCentres()
+	if len(cs) != 9 {
+		t.Fatalf("want 9 mood centres, got %d", len(cs))
+	}
+	for i := 1; i < len(cs); i++ {
+		if cs[i-1].Name >= cs[i].Name {
+			t.Errorf("MoodCentres not sorted: %q before %q", cs[i-1].Name, cs[i].Name)
 		}
 	}
 }

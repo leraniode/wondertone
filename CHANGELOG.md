@@ -8,7 +8,35 @@ Versioning: [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Dominance, the third Mood axis: `space.Dominance` and `Tone.DominanceValue()`.
+  Dark, colourful tones feel commanding; light, grey ones yielding.
+- `space.MoodCentres()` lists the named moods and their centres.
+
+### Changed
+
+- **Breaking (`space/`):** Mood now follows the PAD model with centred inputs.
+  `Valence(l, saturation)` and `Arousal(l, saturation)` take lightness and
+  effective saturation; arousal gains the brightness term it was missing.
+  `DerivedMood(valence, arousal, dominance, temperature)` picks the nearest
+  mood centre instead of walking a chain of thresholds.
+- Mood reads saturation from effective chroma, so Energy acts on mood through
+  saturation. `ValenceValue`, `ArousalValue` and `DerivedMoodValue` keep their
+  signatures, but their values change.
+
+- `space.TemperatureValue`: saturation now scales the whole reading,
+  `T = √S·(0.9·cos(H−50°) + 0.1·(L−0.5))`. The old chroma term always added
+  warmth.
+
 ### Fixed
+
+- Greys had a temperature from their stored hue (a grey with hue 260° read
+  cool, −0.61). They are now neutral, 0.
+- A vivid blue read less cool than a dull one. Vivid tones now read more
+  definitely warm or cool, in both directions.
+- `mystical` and `deep` can now be derived. Valence was never below −0.1
+  before, so neither mood ever came out.
 
 - `contrast` docs (package comment, `docs/contrast.md`, `docs/packages.md`,
   README) said contrast used APCA and showed `contrast.APCARatio` and

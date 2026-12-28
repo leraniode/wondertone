@@ -68,30 +68,52 @@ L_effective = L + λ × (E^γ - 1)    λ = 0.04
 
 ### 5. Temperature Value
 
-Not a hue-range lookup. A continuous formula factoring hue, chroma, and
-lightness simultaneously. Range [-1, +1]:
+Not a hue-range lookup. A continuous formula factoring hue, saturation and
+lightness. Range [-1, +1]:
 
 ```
-T = clamp(w_h × cos((H - 50°) × π/180) + w_c × (C/C_max) + w_l × (L - 0.5), -1, 1)
-w_h = 0.7,  w_c = 0.2,  w_l = 0.1
+S = C / C_max
+T = clamp(√S × (w_h × cos((H - 50°) × π/180) + w_l × (L - 0.5)), -1, 1)
+w_h = 0.9,  w_l = 0.1
 ```
 
-### 6. Valence + Arousal + Derived Mood
+Hue decides the direction; saturation scales the whole reading. Greys are
+neutral whatever their stored hue, and a more vivid tone reads more
+definitely warm or cool: vivid blue is cooler than dull blue.
 
-Mood is not a tag. It is derived from two real properties of the colour:
+### 6. Valence, Arousal, Dominance + Derived Mood
+
+Mood is not a tag. It follows the PAD model of colour emotion (Valdez &
+Mehrabian 1994): Pleasure (Wondertone calls it Valence), Arousal and
+Dominance, each a weighted sum of brightness and saturation.
+
+The inputs are centred to [-1, 1], as the paper's standardized variables are.
+S is the **effective** saturation — chroma after Energy, over the gamut
+maximum — so Energy acts on mood through saturation:
 
 ```
-valence = clamp(a₁×T + a₂×L + a₃×S, -1, 1)
-arousal = clamp(b₁×S + b₂×E + b₃×T, -1, 1)
+b = 2L − 1        s = 2S − 1
+
+valence   = ( 0.69·b + 0.22·s) / 0.91
+arousal   = (−0.31·b + 0.60·s) / 0.91
+dominance = (−0.76·b + 0.32·s) / 1.08
 ```
 
-Nine mood regions: vivid, playful, urgent, warm, mystical, focused, airy,
-deep, calm.
+Each is divided by its largest possible value, so all three span [-1, 1].
+Light, colourful tones are pleasant; colourful tones are activating; dark
+tones are dominant and light ones yielding.
 
-**Dominance** — the third mood axis, from the same PAD model — is accepted
-but not yet implemented. Today `mystical` and `deep` cannot be derived
-because the inputs are not centred. The planned fix is in
-[ROADMAP.md](../ROADMAP.md).
+**Derived mood is the nearest centre.** Each of the nine moods — vivid,
+playful, urgent, warm, focused, mystical, airy, calm, deep — has a centre in
+(valence, arousal, dominance, temperature). The derived mood is the closest
+centre; temperature counts with weight 0.5, and ties go to the name that
+sorts first. Every mood is reachable.
+
+Each centre comes from a prototype tone (OKLCH lightness, effective
+saturation, temperature), for example calm = (0.70, 0.25, 0.0) and
+mystical = (0.30, 0.60, −0.6). These are first estimates, to be measured
+by the taste test in [ROADMAP.md](../ROADMAP.md). `space.MoodCentres()`
+lists them.
 
 ---
 

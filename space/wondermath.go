@@ -11,8 +11,9 @@
 //  1. CorrectedHue        — fix blue-purple drift at high chroma
 //  2. PerceivedChroma     — vibrancy + hue factor k(H) + Energy^γ
 //  3. TemperatureValue    — continuous warm↔cool scalar
-//  4. Valence + Arousal   — mood as a 2D vector
-//  5. DerivedMood         — map valence/arousal vector to named mood
+//  4. Valence, Arousal,  — mood as a 3D vector (PAD), in mood.go
+//     Dominance
+//  5. DerivedMood         — nearest named mood centre, in mood.go
 package space
 
 import "math"
@@ -34,19 +35,12 @@ const (
 	wmEnergyLambda = 0.04 // lightness glow coefficient: subtle L boost at high energy
 
 	// Temperature (Section 3)
-	wmTempHWarm = 50.0 // warm hue axis centre (covers red-orange)
-	wmTempWH    = 0.7  // weight: hue cosine (dominant)
-	wmTempWC    = 0.2  // weight: chroma contribution
-	wmTempWL    = 0.1  // weight: lightness shift
+	wmTempHWarm  = 50.0 // warm hue axis centre (covers red-orange)
+	wmTempWH     = 0.9  // weight: hue cosine (dominant)
+	wmTempWL     = 0.1  // weight: lightness shift (lighter = slightly warmer)
+	wmTempSatExp = 0.5  // saturation exponent: √S keeps mid-saturation tones clearly warm or cool
 
-	// Mood coefficients (Section 4 — Valdez & Mehrabian style)
-	wmValenceA1 = 0.1 // temperature → valence
-	wmValenceA2 = 0.7 // lightness → valence (light = positive)
-	wmValenceA3 = 0.2 // saturation → valence
-
-	wmArousalB1 = 0.6 // saturation → arousal (vivid = excited)
-	wmArousalB2 = 0.4 // energy → arousal
-	wmArousalB3 = 0.0 // temperature → arousal (currently unused — set to 0)
+	// Mood constants live in mood.go.
 )
 
 // --- k(H): perceptual hue weight table ---
@@ -183,20 +177,21 @@ func EffectiveLightness(l, energy float64) float64 {
 //
 // Formula:
 //
+//	S   = C / C_max
 //	raw = cos((H - H_warm) * π/180)
-//	T = clamp(w_h*raw + w_c*(C/C_max) + w_l*(L-0.5), -1, 1)
+//	T   = clamp(S^p * (w_h*raw + w_l*(L-0.5)), -1, 1)    p = 0.5
 //
-// Hue dominates (w_h=0.7). Chroma boosts the reading (more vivid = more
-// definitely warm or cool). Lightness nudges slightly (dark oranges read
-// slightly cooler than bright ones).
+// Hue decides the direction (w_h=0.9). Saturation scales the whole reading:
+// greys are neutral whatever their stored hue, and a more vivid tone is more
+// definitely warm or cool — vivid blue is cooler than dull blue, not warmer.
+// Lightness nudges slightly (dark oranges read slightly cooler than bright ones).
 func TemperatureValue(h, c, l float64) float64 {
-	cMax := MaxChromaForLH(l, h)
-	chromaNorm := 0.0
-	if cMax > 0 {
-		chromaNorm = c / cMax
+	s := NormalizedSaturation(c, l, h)
+	if s <= 0 {
+		return 0
 	}
 	raw := math.Cos((h - wmTempHWarm) * math.Pi / 180.0)
-	t := wmTempWH*raw + wmTempWC*chromaNorm + wmTempWL*(l-0.5)
+	t := math.Pow(s, wmTempSatExp) * (wmTempWH*raw + wmTempWL*(l-0.5))
 	return Clamp(t, -1, 1)
 }
 
@@ -210,70 +205,5 @@ func TemperatureLabel(tv float64) string {
 		return "cool"
 	default:
 		return "neutral"
-	}
-}
-
-// Valence returns the emotional valence of a tone ∈ [-1, +1].
-//
-//	+1.0 = most positive (bright, light, warm)
-//	-1.0 = most negative (dark, cool, desaturated)
-//
-// Formula (Valdez & Mehrabian style):
-//
-//	valence = clamp(a1*T + a2*L + a3*S, -1, 1)
-func Valence(tv, l, saturation float64) float64 {
-	v := wmValenceA1*tv + wmValenceA2*l + wmValenceA3*saturation
-	return Clamp(v, -1, 1)
-}
-
-// Arousal returns the emotional arousal/energy level of a tone ∈ [-1, +1].
-//
-//	+1.0 = highly activated (vivid, high energy)
-//	-1.0 = calm/sleepy (muted, low energy)
-//
-// Formula:
-//
-//	arousal = clamp(b1*S + b2*E + b3*T, -1, 1)
-func Arousal(saturation, energy, tv float64) float64 {
-	a := wmArousalB1*saturation + wmArousalB2*energy + wmArousalB3*tv
-	return Clamp(a, -1, 1)
-}
-
-// DerivedMood maps a valence/arousal vector to a named mood.
-// This replaces the manual Moody() tag with a mathematically derived value.
-// The manually set mood still takes precedence as a display override.
-//
-// Mood regions (valence, arousal):
-//
-//	vivid    — high arousal, mid-high valence
-//	playful  — high arousal, high valence, warm
-//	urgent   — high arousal, low-mid valence
-//	focused  — mid arousal, mid valence
-//	warm     — mid arousal, high valence, warm temperature
-//	mystical — mid arousal, low valence, cool
-//	calm     — low arousal, mid valence
-//	deep     — low arousal, low valence
-//	airy     — low arousal, high valence
-func DerivedMood(valence, arousal, temperatureValue float64) string {
-	switch {
-	case arousal > 0.5 && valence > 0.2:
-		if temperatureValue > 0.1 {
-			return "playful"
-		}
-		return "vivid"
-	case arousal > 0.5 && valence <= 0.2:
-		return "urgent"
-	case arousal > 0.2 && valence > 0.4 && temperatureValue > 0.1:
-		return "warm"
-	case arousal > 0.2 && valence < -0.1 && temperatureValue < -0.1:
-		return "mystical"
-	case arousal > 0.2:
-		return "focused"
-	case arousal <= 0.2 && valence > 0.5:
-		return "airy"
-	case arousal <= 0.2 && valence < -0.2:
-		return "deep"
-	default:
-		return "calm"
 	}
 }

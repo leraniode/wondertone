@@ -23,29 +23,41 @@ func (t Tone) TemperatureScalar() float64 {
 	return space.TemperatureValue(t.hue, t.c, t.l)
 }
 
-// DerivedMoodValue returns the mathematically derived mood string.
-// Computed from valence and arousal — independent of the stored Mood() tag.
-// Use Mood() for the display label (manual override takes precedence).
+// moodSaturation is the saturation mood is read from: effective chroma
+// (after Energy) as a fraction of the gamut maximum, so Energy acts on mood
+// through saturation.
+func (t Tone) moodSaturation() float64 {
+	return space.NormalizedSaturation(t.EffectiveC(), t.l, t.hue)
+}
+
+// DerivedMoodValue returns the mathematically derived mood: the named mood
+// whose centre is nearest in (valence, arousal, dominance, temperature).
+// It is independent of the stored Mood() tag; Mood() is the display label,
+// and a manual tag takes precedence there.
 func (t Tone) DerivedMoodValue() string {
-	s := space.NormalizedSaturation(t.c, t.l, t.hue)
-	tv := space.TemperatureValue(t.hue, t.c, t.l)
-	val := space.Valence(tv, t.l, s)
-	aro := space.Arousal(s, t.energy, tv)
-	return space.DerivedMood(val, aro, tv)
+	s := t.moodSaturation()
+	return space.DerivedMood(
+		space.Valence(t.l, s),
+		space.Arousal(t.l, s),
+		space.Dominance(t.l, s),
+		space.TemperatureValue(t.hue, t.c, t.l),
+	)
 }
 
-// Valence returns the emotional valence of this tone ∈ [-1, +1].
-// +1 = positive (bright, warm, vivid). -1 = negative (dark, cool, muted).
+// ValenceValue returns how pleasant this tone feels ∈ [-1, +1].
+// +1 = pleasant (light, colourful). -1 = unpleasant (dark, grey).
 func (t Tone) ValenceValue() float64 {
-	s := space.NormalizedSaturation(t.c, t.l, t.hue)
-	tv := space.TemperatureValue(t.hue, t.c, t.l)
-	return space.Valence(tv, t.l, s)
+	return space.Valence(t.l, t.moodSaturation())
 }
 
-// ArousalValue returns the emotional arousal of this tone ∈ [-1, +1].
-// +1 = activated (vivid, energetic). -1 = calm (muted, quiet).
+// ArousalValue returns how activated this tone feels ∈ [-1, +1].
+// +1 = activated (vivid, energetic). -1 = calm (grey, quiet).
 func (t Tone) ArousalValue() float64 {
-	s := space.NormalizedSaturation(t.c, t.l, t.hue)
-	tv := space.TemperatureValue(t.hue, t.c, t.l)
-	return space.Arousal(s, t.energy, tv)
+	return space.Arousal(t.l, t.moodSaturation())
+}
+
+// DominanceValue returns how commanding this tone feels ∈ [-1, +1].
+// +1 = heavy, commanding (dark, colourful). -1 = light, yielding (light, grey).
+func (t Tone) DominanceValue() float64 {
+	return space.Dominance(t.l, t.moodSaturation())
 }

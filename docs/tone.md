@@ -83,8 +83,9 @@ t.RawC()  // float64 — C chroma
 t.Temperature()        // "warm" / "cool" / "neutral"
 t.TemperatureScalar()  // float64 — continuous [-1, +1]
 t.DerivedMoodValue()   // "playful" / "calm" / "deep" / etc.
-t.ValenceValue()       // float64 — emotional positivity [-1, +1]
-t.ArousalValue()       // float64 — activation level [-1, +1]
+t.ValenceValue()       // float64 — how pleasant [-1, +1]
+t.ArousalValue()       // float64 — how activated [-1, +1]
+t.DominanceValue()     // float64 — how heavy, commanding [-1, +1]
 t.EffectiveC()         // float64 — chroma after Stevens' power law
 ```
 
