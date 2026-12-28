@@ -8,6 +8,13 @@ Versioning: [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+---
+
+## [0.5.0] — 2026-12-28
+
+Mood gets its third axis, Dominance, and every named mood can now be derived.
+Greys are neutral in Temperature. Breaking for callers of `space/`.
+
 ### Added
 
 - Dominance, the third Mood axis: `space.Dominance` and `Tone.DominanceValue()`.
@@ -24,7 +31,6 @@ Versioning: [Semantic Versioning](https://semver.org/).
 - Mood reads saturation from effective chroma, so Energy acts on mood through
   saturation. `ValenceValue`, `ArousalValue` and `DerivedMoodValue` keep their
   signatures, but their values change.
-
 - `space.TemperatureValue`: saturation now scales the whole reading,
   `T = √S·(0.9·cos(H−50°) + 0.1·(L−0.5))`. The old chroma term always added
   warmth.
@@ -37,7 +43,6 @@ Versioning: [Semantic Versioning](https://semver.org/).
   definitely warm or cool, in both directions.
 - `mystical` and `deep` can now be derived. Valence was never below −0.1
   before, so neither mood ever came out.
-
 - `contrast` docs (package comment, `docs/contrast.md`, `docs/packages.md`,
   README) said contrast used APCA and showed `contrast.APCARatio` and
   `contrast.PassesAA`, which don't exist. Contrast has always been the WCAG 2.1
@@ -192,7 +197,8 @@ Initial release.
 
 ---
 
-[Unreleased]: https://github.com/leraniode/wondertone/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/leraniode/wondertone/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/leraniode/wondertone/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/leraniode/wondertone/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/leraniode/wondertone/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/leraniode/wondertone/compare/v0.2.0...v0.3.0
