@@ -16,51 +16,36 @@ code and the colour-emotion literature; most of this page comes from it.
 
 ---
 
-## Next — Mood with three axes: Pleasure, Arousal, Dominance
+## Done (Unreleased) — Mood with three axes: Pleasure, Arousal, Dominance
 
-Today Mood is derived from Valence and Arousal, fed raw 0–1 inputs. Valdez &
-Mehrabian's equations, which the weights come from, expect **centred** inputs.
-Because of that, valence never drops below −0.1, so `mystical` and `deep` can
-never be derived, and arousal is missing the paper's brightness term.
+Mood now follows the PAD model (Valdez & Mehrabian 1994) with centred inputs,
+adds **Dominance** (which replaces the earlier Coherence idea), and picks the
+nearest mood centre. Every named mood is reachable; before, `mystical` and
+`deep` never were. Formulas: `docs/wondermath.md` §6.
 
-The accepted fix adds the third PAD axis, **Dominance** (dark, saturated
-colours feel dominant; light ones yielding). It replaces the earlier Coherence
-idea, which had no basis in the literature.
+- [x] Centre the inputs; add the brightness term to arousal
+- [x] `space.Dominance` and `Tone.DominanceValue()`
+- [x] `DerivedMood(valence, arousal, dominance, temperature)` by nearest centre,
+      ties broken by name
+- [x] Mood reads effective saturation, so Energy acts through saturation
+- [x] Tests: every mood reachable, axes in [−1, 1], light and dark muted
+      tones differ, Energy lowers arousal
 
-With `b = 2L − 1` and `s = 2S − 1`, where S comes from the **effective**
-chroma so Energy acts through saturation:
+Choices made in the code, open to change:
 
-```
-P = ( 0.69·b + 0.22·s) / 0.91
-A = (−0.31·b + 0.60·s) / 0.91
-D = (−0.76·b + 0.32·s) / 1.08
-```
+- **Temperature is a fourth coordinate** in the distance, weighted 0.5, rather
+  than part of Valence. It is what separates `playful` from `vivid` and gives
+  `warm` and `mystical` their meaning.
+- **Centres come from prototype tones** (lightness, saturation, temperature)
+  rather than Russell & Mehrabian's ratings for emotion words, since in this
+  model valence, arousal and dominance all follow from lightness and
+  saturation. The taste test below should replace them with measured ones.
 
-All three reach [−1, 1].
+Still open:
 
-`space/`
-
-- [ ] Centre the inputs; add the brightness term to arousal
-- [ ] `Dominance(...) float64`, beside `Valence` and `Arousal`
-- [ ] `DerivedMood` by **nearest centroid**: each named mood has a (P, A, D)
-      centre; the closest one wins, ties broken by name. Replaces the
-      threshold cascade and its temperature argument. This changes an exported
-      signature, so it is a breaking change in `space/`.
-- [ ] Mood centres as named, tunable values (first pass seeded from Russell &
-      Mehrabian 1977 ratings; the taste test below refines them)
-- [ ] Decide whether Temperature stays a separate attribute or enters P with a
-      small weight
-
-`tone/`
-
-- [ ] `DominanceValue() float64`, beside `ValenceValue()` and `ArousalValue()`
-- [ ] `DerivedMoodValue()` uses the new `DerivedMood`; the method itself does not change
-
-Tests
-
-- [ ] Every named mood is reachable by some tone
-- [ ] P, A and D stay in [−1, 1] for any Light, Vibrancy, Hue and Energy
-- [ ] A light, muted tone and a dark, muted one get different moods
+- [ ] New moods such as `elegant` (dark, muted, restrained) — one centre each
+- [ ] Temperature fix (#3 below) matters more now: greys get a temperature
+      from their stored hue, and temperature feeds mood
 
 ---
 
@@ -83,7 +68,7 @@ Done: contrast is documented as WCAG 2.1, not APCA (Unreleased in the changelog)
 
 Three parts of WonderMath rest on hand-picked numbers no one has checked
 against what people see: the per-hue weight k(H), the Energy exponent γ and
-the mood centres.
+the mood centres (`space/mood.go`).
 
 - [ ] A small page showing pairs of Tones, one question per pair ("which looks
       more vivid?", "which feels more alive?", "which feels calmer / heavier?")
@@ -97,7 +82,7 @@ A few people, about twenty minutes each, is enough for a first pass.
 ## Later — after v1
 
 - **Mood zones.** A tone's mood as a zone (centre and radius) instead of one
-  label. The nearest-centroid model above is the first step.
+  label. The nearest-centre model is the first step.
 - **DNA / State / Expression in the API.** WonderSpace treats Name as DNA
   (changed only through lineage) and Mood as State. Today `WithName` changes a
   name freely, and there is both a manual mood tag (`Mood()`) and a derived

@@ -33,8 +33,8 @@ spark := tone.New(
 )
 
 fmt.Println(spark.Hex())               // gamut-safe, always
-fmt.Println(spark.TemperatureScalar()) // +0.74
-fmt.Println(spark.DerivedMoodValue())  // "playful"
+fmt.Println(spark.TemperatureScalar()) // +0.83
+fmt.Println(spark.DerivedMoodValue())  // "warm"
 ```
 
 ---
@@ -53,7 +53,7 @@ a colour carries — derived from colour science, not guesswork.
 | **Hue**         | 0–360  | Colour angle                                                |
 | **Energy**      | 0–1    | Aliveness — how much a colour presses into its environment  |
 | **Temperature** | -1–+1  | Continuous warm↔cool, derived from hue + chroma + lightness |
-| **Mood**        | string | Emotional character, derived from Valence + Arousal math    |
+| **Mood**        | string | Emotional character, derived from Valence, Arousal, Dominance |
 
 Under the hood: OKLCH, WonderMath perceptual corrections, OKLab mixing,
 gamut-safe rendering. You never have to know any of that.
@@ -117,6 +117,7 @@ t.TemperatureScalar()  // continuous [-1, +1]
 t.DerivedMoodValue()   // "focused", "playful", "deep", etc.
 t.ValenceValue()       // [-1, +1]
 t.ArousalValue()       // [-1, +1]
+t.DominanceValue()     // [-1, +1]
 ```
 
 ### Manipulating tones

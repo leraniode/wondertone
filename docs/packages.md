@@ -22,7 +22,7 @@ import "github.com/leraniode/wondertone/space"
 
 WonderMath — the mathematical layer of Wondertone. Pure perceptual colour
 science: hue correction, perceived chroma, energy scaling, temperature,
-valence, arousal, mood derivation. All functions are pure float64. No Tone
+valence, arousal, dominance, mood derivation. All functions are pure float64. No Tone
 type imported. tone imports space, not the other way around.
 
 ---
