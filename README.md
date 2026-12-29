@@ -4,9 +4,9 @@
     </a>
 </p>
 
-# Wondertone 🎨
+# Wondertone
 
-A perceptual color intelligence library for Go — OKLCH under the hood, a human vocabulary on the surface.
+Describe a colour in the words you'd use, and get the exact value. A Go library, with OKLCH underneath.
 
 [![written in Go](https://raw.githubusercontent.com/leraniode/metabox/main/badges/go.svg)](./go.mod)
 [![license MIT](https://raw.githubusercontent.com/leraniode/metabox/main/badges/license-mit.svg)](./LICENSE)
