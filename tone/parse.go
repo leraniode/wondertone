@@ -94,12 +94,14 @@ func formatOKLCHString(l, c, h, a float64) string {
 }
 
 // toSRGB converts to gamma-encoded sRGB [0–1], gamut-safe.
-// Full WonderMath pipeline applied at render time:
-//  1. CorrectedHue       — fix blue-purple drift
-//  2. EffectiveChroma    — Stevens' power law energy scaling
-//  3. EffectiveLightness — subtle glow at high energy
+// WonderMath applied at render time:
+//  1. EffectiveChroma    — Energy scales chroma by E^γ
+//  2. EffectiveLightness — low Energy dims slightly
+//
+// Hue is rendered as stored, so a colour read from hex renders back to the
+// same hex.
 func (t Tone) toSRGB() (r, g, b float64) {
-	h := space.CorrectedHue(t.hue, t.c, t.l)
+	h := t.hue
 	c := space.EffectiveChroma(t.c, t.energy)
 	l := space.EffectiveLightness(t.l, t.energy)
 	l, c, h = space.ToGamutSafe(l, c, h)

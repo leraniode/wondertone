@@ -139,7 +139,7 @@ t.WithMood("focused")
 ```go
 // Same tone, different aliveness
 full  := t.WithEnergy(1.0)
-half  := t.WithEnergy(0.5)  // genuinely half as alive (Stevens' power law)
+half  := t.WithEnergy(0.5)  // quieter: keeps ~62% of the chroma
 quiet := t.WithEnergy(0.2)
 ```
 

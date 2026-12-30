@@ -8,6 +8,30 @@ Versioning: [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- **Rendered colours:** hue is now rendered exactly as stored. The blue-drift
+  correction (up to −3° near 250°) is no longer applied, so vivid blues made
+  with `tone.New` render slightly differently: 368 of 1,620 sampled tones
+  changed. The largest change is a vivid blue: `#067af9` is now `#2177ff`
+  (red channel +27 of 255).
+- `space.PerceivedChroma` never exceeds the gamut maximum:
+  `C = Cmax·min(1, V^α·k(H))`. Blues reach full chroma a little before
+  Vibrancy 100. Rendered colours barely change.
+- Docs and comments: Energy's γ = 0.7 is a tuned value (Energy 0.5 keeps 62%
+  of chroma), not Stevens' law; the "lightness glow" is a dimming of
+  low-Energy tones; `k(H)` is interpolated linearly, not Catmull-Rom.
+
+### Deprecated
+
+- `space.CorrectedHue`. It is no longer used and will be removed before v1.
+
+### Fixed
+
+- Hex round-trips. A colour read with `FromHex` now renders back to the same
+  hex. Before, 1,252 of 4,096 sampled colours changed; `#0000ff` came back as
+  `#014abe`, and even `#00ff00` as `#1dfe19`.
+
 ---
 
 ## [0.5.0] — 2026-12-28

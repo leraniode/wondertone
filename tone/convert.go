@@ -43,8 +43,8 @@ func (t Tone) String() string { return t.Hex() }
 // --- Effective chroma (energy-aware) ---
 
 // EffectiveC returns the chroma that will actually be used for rendering.
-// Uses the WonderMath Stevens' power law: C * E^γ (γ≈0.7).
-// Energy=0.5 now feels half as alive, not 60% as alive.
+// Uses the WonderMath Energy curve: C * E^γ (γ = 0.7, a tuned value).
+// Energy=0.5 keeps about 62% of the chroma.
 // The stored C and Energy are never modified.
 func (t Tone) EffectiveC() float64 {
 	return space.EffectiveChroma(t.c, t.energy)

@@ -73,6 +73,28 @@ func TestPerceivedChromaIsMoreThanRawForBlue(t *testing.T) {
 	}
 }
 
+func TestPerceivedChromaNeverExceedsGamut(t *testing.T) {
+	// k(H) > 1 for blues; the result must still stay within C_max.
+	for h := 0.0; h < 360; h += 5 {
+		for _, l := range []float64{0.2, 0.5, 0.8} {
+			cMax := MaxChromaForLH(l, h)
+			for v := 0.0; v <= 100; v += 10 {
+				if c := PerceivedChroma(v, l, h); c > cMax+1e-12 {
+					t.Fatalf("H=%.0f L=%.1f V=%.0f: C=%.6f > C_max=%.6f", h, l, v, c, cMax)
+				}
+			}
+		}
+	}
+}
+
+func TestPerceivedChromaFullVibrancyIsGamutMax(t *testing.T) {
+	// For hues with k(H) >= 1, Vibrancy 100 is exactly the gamut maximum.
+	cMax := MaxChromaForLH(0.5, 240)
+	if c := PerceivedChroma(100, 0.5, 240); math.Abs(c-cMax) > 1e-12 {
+		t.Errorf("blue V=100: C=%.6f, want C_max=%.6f", c, cMax)
+	}
+}
+
 // --- EffectiveChroma ---
 
 func TestEffectiveChromaFullEnergyIsUnchanged(t *testing.T) {
@@ -89,25 +111,25 @@ func TestEffectiveChromaZeroEnergyIsZero(t *testing.T) {
 	}
 }
 
-func TestEffectiveChromaHalfEnergyIsNonLinear(t *testing.T) {
-	// With γ=0.7, E=0.5 should give more than linear 0.5 × C
-	// because 0.5^0.7 ≈ 0.615
+func TestEffectiveChromaHalfEnergyKeeps62Percent(t *testing.T) {
+	// γ=0.7: E=0.5 keeps 0.5^0.7 ≈ 61.6% of the chroma, more than linear 50%.
 	c := EffectiveChroma(0.20, 0.5)
-	linear := 0.20 * 0.5
-	if c <= linear {
-		t.Errorf("E=0.5 Stevens law (%.6f) should be > linear (%.6f)", c, linear)
+	if math.Abs(c/0.20-math.Pow(0.5, 0.7)) > 1e-9 || c <= 0.10 {
+		t.Errorf("E=0.5 should keep ~61.6%% of chroma, got %.4f", c/0.20)
 	}
 }
 
 // --- EffectiveLightness ---
 
-func TestEffectiveLightnessFullEnergyBoosts(t *testing.T) {
-	// High energy = slight glow = lightness slightly higher
-	// λ*(1^γ - 1) = 0.04*(1-1) = 0 at E=1, so no boost at full energy
-	// At E=0 it drops: 0.04*(0-1) = -0.04
-	l := EffectiveLightness(0.5, 0.0)
-	if l >= 0.5 {
-		t.Errorf("E=0 should reduce lightness (glow gone), got %.6f", l)
+func TestEffectiveLightnessOnlyDims(t *testing.T) {
+	// Low Energy dims; no Energy brightens. 0.04*(0-1) = -0.04 at E=0.
+	for e := 0.0; e <= 1.0001; e += 0.1 {
+		if l := EffectiveLightness(0.5, e); l > 0.5 {
+			t.Errorf("E=%.1f brightened: %.6f > 0.5", e, l)
+		}
+	}
+	if l := EffectiveLightness(0.5, 0.0); math.Abs(l-0.46) > 1e-9 {
+		t.Errorf("E=0 should dim by 0.04, got %.6f", l)
 	}
 }
 

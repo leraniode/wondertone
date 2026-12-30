@@ -1,8 +1,8 @@
 # WonderMath
 
-WonderMath is the mathematical layer of Wondertone. It is the implementation
-of WonderSpace formulas and logic — what transforms wondertone from a plain
-OKLCH library into a perceptual colour intelligence system.
+WonderMath is the mathematical layer of Wondertone. It implements
+WonderSpace's formulas: the expressive dimensions OKLCH does not have
+(Energy, Temperature, Mood) and a few perceptual adjustments.
 
 WonderMath lives in `space/`. All functions are pure — float64 in, float64
 out, no state, no side effects. The constants are named and tunable without
@@ -12,9 +12,10 @@ touching logic.
 
 ## What WonderMath Does
 
-Every Tone passes through WonderMath at render time. The stored vocabulary
-values (Light, Vibrancy, Hue, Energy, Mood) never change. Only the rendered
-output is corrected and enriched.
+Every Tone passes through WonderMath. The stored vocabulary values (Light,
+Vibrancy, Hue, Energy, Mood) never change; Energy changes only the rendered
+output. Hue is rendered exactly as stored, so a colour read from hex renders
+back to the same hex.
 
 ---
 
@@ -22,44 +23,53 @@ output is corrected and enriched.
 
 Applied in this order during `Hex()` and all colour output:
 
-### 1. Corrected Hue
+### 1. Corrected Hue — removed in v0.6
 
-OKLCH has a known residual non-linearity in the blue region (~H=220–280):
-vivid blues drift toward purple. WonderMath applies a chroma-weighted
-Gaussian correction that nudges them back. Greys (C≈0) are never touched.
+Up to v0.5, vivid blues near 250° were nudged by up to −3° at render time.
+It was removed because:
 
-```
-H' = H + A × exp(-(H - H₀)² / (2w²)) × (C / C_max)
-H₀ = 250°,  w = 30°,  A = -3°
-```
+- the purple drift of blues is a CIELAB/LCH defect; Oklab was designed to be
+  hue-linear near blue, and nothing showed OKLCH needs the fix;
+- applied on render but not undone on parse, it broke hex round-trips:
+  `#0000ff` came back as `#014abe`, and 1,252 of 4,096 sampled hex colours
+  changed.
+
+`space.CorrectedHue` is kept, deprecated, so existing callers still compile.
 
 ### 2. Perceived Chroma
 
-At the same raw Vibrancy, yellow looks more vivid than blue — not a
-formula error but how the eye works. WonderMath applies a per-hue
-weight `k(H)` and power-law shaping so that Vibrancy=80 feels equally
-vivid at every hue.
+At the same raw Vibrancy, yellow tends to look more vivid than blue.
+WonderMath applies a per-hue weight `k(H)` and power-law shaping, aiming for
+Vibrancy=80 to feel equally vivid at every hue. The result never exceeds the
+gamut maximum:
 
 ```
-C = C_max(L, H) × V^α × k(H)
+C = C_max(L, H) × min(1, V^α × k(H))
 α = 0.9
 k(H) examples: Yellow (H≈60) = 0.85,  Blue (H≈240) = 1.10
 ```
 
-### 3. Effective Chroma — Energy (Stevens' power law)
+A blue (k > 1) reaches C_max a little before Vibrancy 100. The k(H) values
+are first estimates, interpolated linearly between control points; the taste
+test in [ROADMAP.md](../ROADMAP.md) is meant to measure them.
 
-Linear Energy scaling feels perceptually wrong. Energy=0.5 on a linear
-scale still feels ~65% alive. Stevens' power law corrects this:
+### 3. Effective Chroma — Energy
+
+Energy scales chroma by a power curve:
 
 ```
 C_effective = C_base × E^γ    γ = 0.7
 ```
 
-Energy=0.5 now genuinely feels half as alive.
+Energy=0.5 keeps 0.5^0.7 ≈ 62% of the chroma (linear would keep 50%), so
+lower Energy fades gently at first. γ = 0.7 is a tuned value, not Stevens'
+law: his exponent for saturation is 1.7. Whether it looks right is for the
+taste test to measure.
 
-### 4. Effective Lightness — Energy glow
+### 4. Effective Lightness — low Energy dims
 
-High-Energy tones receive a subtle lightness boost. Stored Light is never
+Low-Energy tones are dimmed slightly, so they recede. Full Energy leaves
+lightness unchanged; nothing is ever brightened. Stored Light is never
 modified — this is expression only:
 
 ```
