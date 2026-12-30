@@ -8,6 +8,13 @@ Versioning: [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+---
+
+## [0.6.0] — 2026-12-30
+
+Hex colours round-trip exactly again, and vivid blues render with their true
+hue. Several WonderMath formulas are documented as they actually behave.
+
 ### Changed
 
 - **Rendered colours:** hue is now rendered exactly as stored. The blue-drift
@@ -221,7 +228,8 @@ Initial release.
 
 ---
 
-[Unreleased]: https://github.com/leraniode/wondertone/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/leraniode/wondertone/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/leraniode/wondertone/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/leraniode/wondertone/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/leraniode/wondertone/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/leraniode/wondertone/compare/v0.3.0...v0.3.1
