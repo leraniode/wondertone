@@ -1,6 +1,7 @@
 package tone_test
 
 import (
+	"fmt"
 	"math"
 	"testing"
 
@@ -42,6 +43,23 @@ func TestFromHex(t *testing.T) {
 			testutil.NoError(t, err)
 			testutil.Equal(t, hex, c.Hex(), "hex roundtrip failed for %s", hex)
 		})
+	}
+}
+
+func TestFromHexRoundTripsAcrossTheCube(t *testing.T) {
+	// Every colour read from hex must render back to the same hex,
+	// including vivid blues and the pure primaries on the gamut edge.
+	for r := 0; r < 256; r += 17 {
+		for g := 0; g < 256; g += 17 {
+			for b := 0; b < 256; b += 17 {
+				hex := fmt.Sprintf("#%02x%02x%02x", r, g, b)
+				c, err := tone.FromHex(hex)
+				testutil.NoError(t, err)
+				if got := c.Hex(); got != hex {
+					t.Errorf("%s rendered back as %s", hex, got)
+				}
+			}
+		}
 	}
 }
 

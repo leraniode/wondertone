@@ -47,22 +47,35 @@ Still open:
 
 ---
 
-## Next — WonderMath fixes from the audit
+## Done (Unreleased) — WonderMath fixes from the audit
 
-| # | Problem today | Fix |
+Every formula item from the audit is closed:
+
+| # | Problem | What changed |
 |---|---|---|
-| 1 | "Lightness glow" (`L + λ(E^γ − 1)`) never brightens; it only dims low-Energy tones | Make high Energy brighten, or document it as a dimming curve |
-| 2 | The Energy comment says γ=0.7 is Stevens' exponent and makes Energy 0.5 "half as alive"; 0.5^0.7 keeps 62% of chroma, and Stevens' exponent for saturation is 1.7 | Call γ a tuned value; fix the comment and `docs/wondermath.md` |
-| 3 | `PerceivedChroma` with k(240°)=1.10 asks for 110% of the gamut maximum, so gamut safety removes the blue boost | Clamp to Cmax, or apply k(H) inside the gamut ratio |
-| 4 | `kHue`'s comment says Catmull-Rom; the code interpolates linearly | Make the comment match (or implement the spline) |
-| 5 | The blue-drift correction (−3° at 250°) fixes a CIELAB defect; Oklab was designed to be hue-linear near blue, and sRGB blue sits at 264° | Keep only if a test shows it helps; otherwise remove |
+| 1 | "Lightness glow" never brightened; it only dimmed low-Energy tones | Kept the behaviour and documented it as dimming: low Energy recedes, as the Energy concept says. No change to rendered colours |
+| 2 | γ=0.7 was called Stevens' exponent, and Energy 0.5 "half as alive" | Documented as a tuned value that keeps 62% of chroma at Energy 0.5 |
+| 3 | `PerceivedChroma` asked for up to 110% of the gamut maximum for blues | Clamped: `C = Cmax·min(1, V^α·k(H))`. Rendered colours barely change; the stored chroma is now honest |
+| 4 | `kHue`'s comment said Catmull-Rom; the code is linear | Comment fixed |
+| 5 | The blue-drift correction had no source | Removed from rendering: it broke hex round-trips (`#0000ff` came back as `#014abe`). `space.CorrectedHue` stays, deprecated |
 
-Done (Unreleased in the changelog):
+Earlier, in v0.5: contrast documented as WCAG 2.1; Temperature scaled by
+saturation.
 
-- Contrast is documented as WCAG 2.1, not APCA.
-- Temperature: saturation scales the whole reading,
-  `T = √S·(0.9·cos(H−50°) + 0.1·(L−0.5))`. Greys are neutral at any hue, and
-  vivid blue reads cooler than dull blue.
+---
+
+## Open — contrast for dark interfaces
+
+Wondertone's contrast is the WCAG 2.1 ratio, which is weak at telling dark
+colours apart on dark grounds, and Leraniode's interfaces are dark-only.
+APCA, the obvious better tool, is not an option here: its licence covers web
+content only (Wondertone renders to terminals), it is patent-pending, and
+other uses fall under AGPL v3.
+
+- [ ] Decide: stay on WCAG 2.1 with its limits documented, or add a
+      contrast measure of Wondertone's own, built on OKLCH lightness and
+      aware of polarity (light text on dark vs dark on light). It must not
+      be called APCA.
 
 ---
 

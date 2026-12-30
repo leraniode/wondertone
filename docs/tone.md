@@ -86,7 +86,7 @@ t.DerivedMoodValue()   // "playful" / "calm" / "deep" / etc.
 t.ValenceValue()       // float64 — how pleasant [-1, +1]
 t.ArousalValue()       // float64 — how activated [-1, +1]
 t.DominanceValue()     // float64 — how heavy, commanding [-1, +1]
-t.EffectiveC()         // float64 — chroma after Stevens' power law
+t.EffectiveC()         // float64 — chroma after Energy (C × E^0.7)
 ```
 
 ---

@@ -1,19 +1,20 @@
 // Package space is Wondertone's perceptual colour math layer known as WonderMath.
 //
-// This is the layer above OKLCH. Every formula here corrects a known weakness
-// in raw OKLCH or adds a new perceptual dimension that OKLCH does not have.
+// This is the layer above OKLCH. It adds expressive dimensions OKLCH does not
+// have (Energy, Temperature, Mood) and a few perceptual adjustments.
 //
 // All functions are pure — no side effects, no state. Constants are tunable.
 // See docs for the research behind each formula.
 //
 // WonderMath pipeline (in order of application):
 //
-//  1. CorrectedHue        — fix blue-purple drift at high chroma
-//  2. PerceivedChroma     — vibrancy + hue factor k(H) + Energy^γ
-//  3. TemperatureValue    — continuous warm↔cool scalar
-//  4. Valence, Arousal,  — mood as a 3D vector (PAD), in mood.go
+//  1. PerceivedChroma     — Vibrancy → chroma, with hue factor k(H)
+//  2. EffectiveChroma     — Energy scales chroma by E^γ
+//  3. EffectiveLightness  — low Energy dims slightly
+//  4. TemperatureValue    — continuous warm↔cool scalar
+//  5. Valence, Arousal,   — mood as a 3D vector (PAD), in mood.go
 //     Dominance
-//  5. DerivedMood         — nearest named mood centre, in mood.go
+//  6. DerivedMood         — nearest named mood centre, in mood.go
 package space
 
 import "math"
@@ -22,19 +23,19 @@ import "math"
 // These are the tunable parameters. Change here to affect all math globally.
 
 const (
-	// Hue correction (Section 1 — blue drift fix)
+	// Hue correction — used only by the deprecated CorrectedHue
 	wmHueCorrH0 = 250.0 // centre of problematic hue region (blue-purple)
 	wmHueCorrW  = 30.0  // half-width of Gaussian correction in degrees
 	wmHueCorrA  = -3.0  // peak correction magnitude, degrees (negative = shift away from purple)
 
-	// Vibrancy → chroma (Section 2)
+	// Vibrancy → chroma
 	wmVibrancyAlpha = 0.9 // power law exponent on V — shapes low-V perception
 
-	// Energy (Section 6 — Stevens' power law)
-	wmEnergyGamma  = 0.7  // perceptual exponent: E^γ instead of linear E
-	wmEnergyLambda = 0.04 // lightness glow coefficient: subtle L boost at high energy
+	// Energy
+	wmEnergyGamma  = 0.7  // tuned exponent: chroma × E^γ (not Stevens' 1.7 for saturation)
+	wmEnergyLambda = 0.04 // dimming coefficient: lightness drops by up to 0.04 at Energy 0
 
-	// Temperature (Section 3)
+	// Temperature
 	wmTempHWarm  = 50.0 // warm hue axis centre (covers red-orange)
 	wmTempWH     = 0.9  // weight: hue cosine (dominant)
 	wmTempWL     = 0.1  // weight: lightness shift (lighter = slightly warmer)
@@ -44,12 +45,12 @@ const (
 )
 
 // --- k(H): perceptual hue weight table ---
-// Controls Section 2 — how much chroma each hue needs to appear equally vivid.
+// Used by PerceivedChroma — how much chroma each hue needs to appear equally vivid.
 // Values < 1.0: hue appears stronger than its chroma suggests (reduce it).
 // Values > 1.0: hue appears weaker than its chroma suggests (boost it).
 //
 // Control points: [hue_degrees, k_value]
-// Interpolated via cubic Catmull-Rom spline between points.
+// Interpolated linearly between points.
 //
 // Initial estimates derived from known perceptual properties:
 //   - Yellow (~60°) is naturally very vivid — reduce slightly
@@ -73,8 +74,7 @@ var kHueControlPoints = [][2]float64{
 }
 
 // kHue returns the perceptual hue weight k(H) for a given hue angle.
-// Interpolated via linear interpolation between control points.
-// (Catmull-Rom spline is ideal but linear is sufficient for initial tuning.)
+// Interpolated linearly between control points.
 func kHue(h float64) float64 {
 	h = NormalizeHue(h)
 	pts := kHueControlPoints
@@ -91,15 +91,17 @@ func kHue(h float64) float64 {
 	return 1.0
 }
 
-// CorrectedHue applies the WonderMath blue-drift correction.
-// Returns H' — the perceptually corrected hue.
+// CorrectedHue nudges vivid hues near 250° by up to -3°.
+//
+// Deprecated: Wondertone no longer applies this at render time. The purple
+// drift it targeted is a CIELAB/LCH defect; Oklab was designed to be
+// hue-linear near blue. Applied on render but not undone on parse, it broke
+// hex round-trips: #0000ff came back as #014abe. Kept so existing callers
+// still compile; it will be removed before v1.
 //
 // Formula:
 //
 //	H' = wrap360(H + A * exp(-(H-H0)² / (2w²)) * (C / C_max))
-//
-// The Gaussian is chroma-weighted: grey tones get zero correction.
-// Only vivid blues near H≈250° are nudged back from purple.
 func CorrectedHue(h, c, l float64) float64 {
 	cMax := MaxChromaForLH(l, h)
 	if cMax <= 0 {
@@ -119,13 +121,15 @@ func CorrectedHue(h, c, l float64) float64 {
 	return result
 }
 
-// PerceivedChroma converts Vibrancy [0–100] to raw OKLCH chroma C using
-// the full WonderMath pipeline:
+// PerceivedChroma converts Vibrancy [0–100] to raw OKLCH chroma C:
 //
-//  1. Gamut-relative base:   rawC = C_max * (V/100)^α
-//  2. Hue weight correction: C = rawC * k(H)
+//	C = C_max * min(1, (V/100)^α * k(H))
 //
-// Energy is NOT applied here — it is applied separately in EffectiveC.
+// k(H) weights each hue so Vibrancy reads alike across hues. The result never
+// exceeds the gamut maximum C_max: a hue with k(H) > 1 (blues) reaches C_max
+// before Vibrancy 100, and stays there above it.
+//
+// Energy is NOT applied here — it is applied separately in EffectiveChroma.
 // This is the stored chroma value: what the tone IS, not how it renders.
 func PerceivedChroma(vibrancy, l, h float64) float64 {
 	cMax := MaxChromaForLH(l, h)
@@ -133,18 +137,19 @@ func PerceivedChroma(vibrancy, l, h float64) float64 {
 		return 0
 	}
 	v := Clamp(vibrancy/100.0, 0, 1)
-	rawC := cMax * math.Pow(v, wmVibrancyAlpha)
-	return rawC * kHue(h)
+	return cMax * math.Min(1, math.Pow(v, wmVibrancyAlpha)*kHue(h))
 }
 
-// EffectiveChroma applies the perceptually linear Energy scaling to chroma.
+// EffectiveChroma scales chroma by Energy.
 //
 // Formula:
 //
-//	C_effective = C_base * E^γ
+//	C_effective = C_base * E^γ    γ = 0.7
 //
-// γ ≈ 0.7 (Stevens' power law exponent for colour saturation).
-// This makes Energy=0.5 feel like "half as alive", not "60% as alive".
+// γ is a tuned value, not a measured one: Energy 0.5 keeps 0.5^0.7 ≈ 62% of
+// the chroma, where linear scaling would keep 50%. (Stevens' power-law
+// exponent for saturation is 1.7, so this is not Stevens' law.) Whether 62%
+// reads as "half as alive" is for the taste test to measure.
 func EffectiveChroma(c, energy float64) float64 {
 	if energy <= 0 {
 		return 0
@@ -155,15 +160,15 @@ func EffectiveChroma(c, energy float64) float64 {
 	return c * math.Pow(energy, wmEnergyGamma)
 }
 
-// EffectiveLightness applies the subtle lightness glow at high energy.
-// High-energy tones get a small brightness boost — they glow slightly.
+// EffectiveLightness dims low-Energy tones slightly, so they recede.
 //
 // Formula:
 //
-//	L_effective = L + λ * (E^γ - 1)
+//	L_effective = L + λ * (E^γ - 1)    λ = 0.04
 //
-// λ = 0.04 means full-energy tone gets +4% lightness max.
-// At Energy=0.5: L_effective = L + 0.04 * (0.5^0.7 - 1) ≈ L - 0.015
+// It never brightens: Energy 1 leaves L unchanged, Energy 0.5 lowers it by
+// about 0.015, and Energy 0 by 0.04. The stored Light never changes; only
+// the rendered colour does.
 func EffectiveLightness(l, energy float64) float64 {
 	glow := wmEnergyLambda * (math.Pow(Clamp(energy, 0, 1), wmEnergyGamma) - 1)
 	return Clamp(l+glow, 0, 1)
