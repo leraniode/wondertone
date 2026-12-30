@@ -82,8 +82,8 @@ func padAxis(wb, ws, l, saturation float64) float64 {
 // --- Named moods ---
 
 // moodPrototype describes the tone a named mood stands for: its OKLCH
-// lightness, effective saturation and temperature. These are first estimates,
-// to be refined by measurement (the taste test in ROADMAP.md).
+// lightness, effective saturation and temperature. These are first estimates
+// and have not been measured.
 type moodPrototype struct {
 	name       string
 	l, s, temp float64

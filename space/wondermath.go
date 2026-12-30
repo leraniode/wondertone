@@ -148,8 +148,8 @@ func PerceivedChroma(vibrancy, l, h float64) float64 {
 //
 // γ is a tuned value, not a measured one: Energy 0.5 keeps 0.5^0.7 ≈ 62% of
 // the chroma, where linear scaling would keep 50%. (Stevens' power-law
-// exponent for saturation is 1.7, so this is not Stevens' law.) Whether 62%
-// reads as "half as alive" is for the taste test to measure.
+// exponent for saturation is 1.7, so this is not Stevens' law.) It has not
+// been measured.
 func EffectiveChroma(c, energy float64) float64 {
 	if energy <= 0 {
 		return 0

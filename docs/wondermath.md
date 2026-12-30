@@ -50,8 +50,8 @@ k(H) examples: Yellow (H≈60) = 0.85,  Blue (H≈240) = 1.10
 ```
 
 A blue (k > 1) reaches C_max a little before Vibrancy 100. The k(H) values
-are first estimates, interpolated linearly between control points; the taste
-test in [ROADMAP.md](../ROADMAP.md) is meant to measure them.
+are first estimates, interpolated linearly between control points; they
+have not been measured.
 
 ### 3. Effective Chroma — Energy
 
@@ -63,8 +63,7 @@ C_effective = C_base × E^γ    γ = 0.7
 
 Energy=0.5 keeps 0.5^0.7 ≈ 62% of the chroma (linear would keep 50%), so
 lower Energy fades gently at first. γ = 0.7 is a tuned value, not Stevens'
-law: his exponent for saturation is 1.7. Whether it looks right is for the
-taste test to measure.
+law: his exponent for saturation is 1.7. It has not been measured.
 
 ### 4. Effective Lightness — low Energy dims
 
@@ -121,9 +120,8 @@ sorts first. Every mood is reachable.
 
 Each centre comes from a prototype tone (OKLCH lightness, effective
 saturation, temperature), for example calm = (0.70, 0.25, 0.0) and
-mystical = (0.30, 0.60, −0.6). These are first estimates, to be measured
-by the taste test in [ROADMAP.md](../ROADMAP.md). `space.MoodCentres()`
-lists them.
+mystical = (0.30, 0.60, −0.6). These are first estimates and have not been
+measured. `space.MoodCentres()` lists them.
 
 ---
 
